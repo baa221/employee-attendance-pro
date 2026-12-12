@@ -23,11 +23,11 @@ table{width:100%;border-collapse:collapse;margin-top:1rem;font-size:.9rem}th,td{
 <body>
 <header><h3>Employee Attendance System</h3><div id="userHeader" class="hidden"><span id="welcomeText" style="margin-right:1rem"></span><button id="repBtn" class="btn-nav hidden" style="background:#0d9488" onclick="openReportPage()">Monthly Reports</button><button id="navBtn" class="btn-nav" onclick="toggleSubPage()">Requests</button><button class="btn-logout" onclick="location.reload()">Logout</button></div></header>
 <div id="notifBanner" class="notif-bar hidden"><span id="notifText"></span><button onclick="openRequestsPage()" style="width:auto;background:#ca8a04;padding:.4rem 1rem">View Now</button></div>
-<div id="loginSection" class="login-wrapper"><div class="login-card"><h3>System Login</h3><p style="font-size:.8rem;color:#64748b">Demo: ADMIN01 / admin123 or EMP001 / emp123</p><form id="loginForm"><div class="form-group"><label>ID</label><input id="loginCode" required></div><div class="form-group"><label>Password</label><input type="password" id="loginPassword" required></div><button>Sign In</button></form></div></div>
+<div id="loginSection" class="login-wrapper"><div class="login-card"><h3>System Login</h3><p style="font-size:.8rem;color:#64748b">Demo: ADMIN01 / admin123 or EMP001 / emp123</p><form id="loginForm"><div class="form-group"><label>ID</label><input id="loginCode" required></div><div class="form-group"><label>Password</label><input type="password" id="loginPassword" required></div><button type="submit">Sign In</button></form></div></div>
 
 <div id="adminDashboard" class="container hidden">
-<div class="card"><h3>Mark Attendance</h3><form id="adminAttForm"><div class="form-group"><label>Employee</label><select id="adminAttEmp"></select></div><div class="form-group"><label>Date</label><input type="date" id="adminAttDate" required></div><div class="form-group"><label>Status</label><select id="adminAttStatus"><option>Present</option><option>Late</option><option>Absent</option><option>On Leave</option></select></div><div class="form-group"><label>In / Out</label><div style="display:flex;gap:.5rem"><input type="time" id="adminCheckIn" value="08:30"><input type="time" id="adminCheckOut" value="17:00"></div></div><div class="form-group"><label>Remarks</label><input id="adminRemarks"></div><button>Save</button></form></div>
-<div class="card"><h3>Register Employee</h3><form id="employeeForm"><div class="form-group"><label>ID</label><input id="empCode" required></div><div class="form-group"><label>Name</label><input id="empName" required></div><div class="form-group"><label>Dept & Pos</label><div style="display:flex;gap:.5rem"><input id="empDept" placeholder="Dept" required><input id="empPos" placeholder="Pos" required></div></div><div class="form-group"><label>Email</label><input type="email" id="empEmail" required></div><div class="form-group"><label>Pass & Role</label><div style="display:flex;gap:.5rem"><input type="password" id="empPass" required><select id="empRole"><option value="employee">Employee</option><option value="admin">Admin</option></select></div></div><button>Create</button></form></div>
+<div class="card"><h3>Mark Attendance</h3><form id="adminAttForm"><div class="form-group"><label>Employee</label><select id="adminAttEmp"></select></div><div class="form-group"><label>Date</label><input type="date" id="adminAttDate" required></div><div class="form-group"><label>Status</label><select id="adminAttStatus"><option>Present</option><option>Late</option><option>Absent</option><option>On Leave</option></select></div><div class="form-group"><label>In / Out</label><div style="display:flex;gap:.5rem"><input type="time" id="adminCheckIn" value="08:30"><input type="time" id="adminCheckOut" value="17:00"></div></div><div class="form-group"><label>Remarks</label><input id="adminRemarks"></div><button type="submit">Save</button></form></div>
+<div class="card"><h3>Register Employee</h3><form id="employeeForm"><div class="form-group"><label>ID</label><input id="empCode" required></div><div class="form-group"><label>Name</label><input id="empName" required></div><div class="form-group"><label>Dept & Pos</label><div style="display:flex;gap:.5rem"><input id="empDept" placeholder="Dept" required><input id="empPos" placeholder="Pos" required></div></div><div class="form-group"><label>Email</label><input type="email" id="empEmail" required></div><div class="form-group"><label>Pass & Role</label><div style="display:flex;gap:.5rem"><input type="password" id="empPass" required><select id="empRole"><option value="employee">Employee</option><option value="admin">Admin</option></select></div></div><button type="submit">Create</button></form></div>
 <div class="card full-width"><h3>All Attendance Logs</h3><table><thead><tr><th>Date</th><th>ID</th><th>Name</th><th>Dept</th><th>In</th><th>Out</th><th>Status</th><th>Remarks</th></tr></thead><tbody id="adminAttTable"></tbody></table></div>
 <div class="card full-width"><h3>Manage Employees</h3><table><thead><tr><th>ID</th><th>Name</th><th>Dept</th><th>Pos</th><th>Email</th><th>Role</th><th>Action</th></tr></thead><tbody id="employeeTable"></tbody></table></div>
 </div>
@@ -63,24 +63,58 @@ table{width:100%;border-collapse:collapse;margin-top:1rem;font-size:.9rem}th,td{
 
 <div id="employeeRequestsPage" class="container hidden">
 <div class="card full-width"><div style="display:flex;justify-content:space-between;align-items:center"><h3>Message Admin / My Requests</h3><button onclick="backToMain()" style="width:auto;background:#64748b">Back to Dashboard</button></div>
-<form id="empReqForm" style="display:flex;gap:.5rem;margin-top:1rem"><select id="reqSubject" style="width:200px"><option>Message / Inquiry</option><option>Leave Request</option><option>Late Explanation</option><option>Correction</option></select><input id="reqMsg" placeholder="Write message to Admin..." required><button style="width:120px">Send</button></form>
+<form id="empReqForm" style="display:flex;gap:.5rem;margin-top:1rem"><select id="reqSubject" style="width:200px"><option>Message / Inquiry</option><option>Leave Request</option><option>Late Explanation</option><option>Correction</option></select><input id="reqMsg" placeholder="Write message to Admin..." required><button type="submit" style="width:120px">Send</button></form>
 <table><thead><tr><th>Date</th><th>Subject</th><th>My Message</th><th>Status</th><th>Admin Reply</th></tr></thead><tbody id="empReqTable"></tbody></table></div>
 </div>
 
 <script>
-let u=null,td=new Date().toISOString().split('T')[0],onReqPage=false;
-setInterval(()=>{let e=document.getElementById('liveClock');if(e)e.textContent=new Date().toLocaleTimeString()},1000);
-function openRequestsPage(){onReqPage=true;notifBanner.classList.add('hidden');if(u.role==='admin'){repBtn.classList.remove('hidden');adminDashboard.classList.add('hidden');adminReportPage.classList.add('hidden');adminRequestsPage.classList.remove('hidden');loadAdminReqs()}else{employeeDashboard.classList.add('hidden');employeeRequestsPage.classList.remove('hidden');loadMyReqs()}navBtn.textContent='Dashboard'}
-function backToMain(){onReqPage=false;if(u.role==='admin'){adminRequestsPage.classList.add('hidden');adminReportPage.classList.add('hidden');adminDashboard.classList.remove('hidden');loadAdminAtt()}else{employeeRequestsPage.classList.add('hidden');employeeDashboard.classList.remove('hidden');loadMyAtt()}navBtn.textContent='Requests'}
+let u = null;
+let td = new Date().toISOString().split('T')[0];
+let onReqPage = false;
+
+setInterval(() => {
+  let e = document.getElementById('liveClock');
+  if (e) e.textContent = new Date().toLocaleTimeString();
+}, 1000);
+
+function openRequestsPage() {
+  onReqPage = true;
+  notifBanner.classList.add('hidden');
+  if (u.role === 'admin') {
+    repBtn.classList.remove('hidden');
+    adminDashboard.classList.add('hidden');
+    adminReportPage.classList.add('hidden');
+    adminRequestsPage.classList.remove('hidden');
+    loadAdminReqs();
+  } else {
+    employeeDashboard.classList.add('hidden');
+    employeeRequestsPage.classList.remove('hidden');
+    loadMyReqs();
+  }
+  navBtn.textContent = 'Dashboard';
+}
+
+function backToMain() {
+  onReqPage = false;
+  if (u.role === 'admin') {
+    adminRequestsPage.classList.add('hidden');
+    adminReportPage.classList.add('hidden');
+    adminDashboard.classList.remove('hidden');
+    loadAdminAtt();
+  } else {
+    employeeRequestsPage.classList.add('hidden');
+    employeeDashboard.classList.remove('hidden');
+    loadMyAtt();
+  }
+  navBtn.textContent = 'Requests';
+}
 
 async function openReportPage() {
   onReqPage = true;
-  notifBanner.classList.add("hidden");
-  adminDashboard.classList.add("hidden");
-  adminRequestsPage.classList.add("hidden");
-  adminReportPage.classList.remove("hidden");
-  navBtn.textContent = "Dashboard";
-  const l = await (await fetch("/api/employees")).json();
-  repEmpList.innerHTML = "";
-  l.filter(x => x.role === "employee").forEach(emp => {
+  notifBanner.classList.add('hidden');
+  adminDashboard.classList.add('hidden');
+  adminRequestsPage.classList.add('hidden');
+  adminReportPage.classList.remove('hidden');
+  navBtn.textContent = 'Dashboard';
+
 
