@@ -9,13 +9,49 @@ const app = express();
 app.use(cors());
 app.use(express.json());
 app.use(express.static(path.join(__dirname, 'public')));
+
 const pool = new Pool({
     connectionString: process.env.DATABASE_URL,
     ssl: { rejectUnauthorized: false }
 });
-// Initialize default Admin and sample Employee
-async function seedUsers() {
+
+// ቴብሎችን እና መነሻ ተጠቃሚዎችን በራሱ እንዲፈጥር (ለአስተማሪው እና ለRender እንዲሰራ)
+async function initDB() {
   try {
+    await pool.query(`
+      CREATE TABLE IF NOT EXISTS employees (
+        id SERIAL PRIMARY KEY,
+        emp_code VARCHAR(50) UNIQUE NOT NULL,
+        full_name VARCHAR(150) NOT NULL,
+        department VARCHAR(100),
+        position VARCHAR(100),
+        email VARCHAR(150),
+        password TEXT NOT NULL,
+        role VARCHAR(20) DEFAULT 'employee'
+      );
+
+      CREATE TABLE IF NOT EXISTS attendance (
+        id SERIAL PRIMARY KEY,
+        employee_id INT REFERENCES employees(id) ON DELETE CASCADE,
+        attendance_date DATE NOT NULL,
+        check_in TIME,
+        check_out TIME,
+        status VARCHAR(50) NOT NULL,
+        remarks TEXT,
+        UNIQUE(employee_id, attendance_date)
+      );
+
+      CREATE TABLE IF NOT EXISTS requests (
+        id SERIAL PRIMARY KEY,
+        employee_id INT REFERENCES employees(id) ON DELETE CASCADE,
+        subject VARCHAR(200) NOT NULL,
+        message TEXT NOT NULL,
+        admin_reply TEXT,
+        status VARCHAR(50) DEFAULT 'Pending',
+        created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP
+      );
+    `);
+
     const adminHash = await bcrypt.hash('admin123', 10);
     const empHash = await bcrypt.hash('emp123', 10);
 
@@ -30,8 +66,10 @@ async function seedUsers() {
        VALUES ($1, $2, $3, $4, $5, $6, 'employee') ON CONFLICT (emp_code) DO NOTHING`,
       ['EMP001', 'Abebe Kebede', 'IT', 'Software Engineer', 'abebe@company.com', empHash]
     );
+
+    console.log('Database tables & default users ready!');
   } catch (err) {
-    console.error('Seed error:', err.message);
+    console.error('InitDB error:', err.message);
   }
 }
 
@@ -96,7 +134,7 @@ app.delete('/api/employees/:id', async (req, res) => {
   }
 });
 
-// Record or update attendance (Both Admin & Employee)
+// Record or update attendance
 app.post('/api/attendance', async (req, res) => {
   const { employee_id, attendance_date, check_in, check_out, status, remarks } = req.body;
   try {
@@ -114,7 +152,7 @@ app.post('/api/attendance', async (req, res) => {
   }
 });
 
-// Get attendance records (Filtered by employee_id for Employees, or all for Admin)
+// Get attendance records
 app.get('/api/attendance', async (req, res) => {
   const { date, employee_id } = req.query;
   try {
@@ -141,8 +179,7 @@ app.get('/api/attendance', async (req, res) => {
   }
 });
 
-
-// Create Request (Employee)
+// Create Request / Message (Employee -> Admin)
 app.post("/api/requests", async (req, res) => {
   const { employee_id, subject, message } = req.body;
   try {
@@ -154,7 +191,7 @@ app.post("/api/requests", async (req, res) => {
   } catch (err) { res.status(400).json({ error: err.message }); }
 });
 
-// Get Requests (Admin sees all, Employee sees own)
+// Get Requests / Messages (Admin sees all, Employee sees own)
 app.get("/api/requests", async (req, res) => {
   const { employee_id } = req.query;
   try {
@@ -167,18 +204,17 @@ app.get("/api/requests", async (req, res) => {
   } catch (err) { res.status(500).json({ error: err.message }); }
 });
 
-// Admin Reply to Request
+// Admin Reply to Request (Admin -> Employee)
 app.put("/api/requests/:id", async (req, res) => {
   const { admin_reply, status } = req.body;
   try {
     const result = await pool.query(
       "UPDATE requests SET admin_reply = $1, status = $2 WHERE id = $3 RETURNING *",
-      [admin_reply, status, req.params.id]
+      [admin_reply, status || 'Replied', req.params.id]
     );
     res.json(result.rows[0]);
   } catch (err) { res.status(400).json({ error: err.message }); }
 });
-
 
 // Get Monthly Breakdown for a Specific Employee
 app.get("/api/employees/:id/monthly", async (req, res) => {
@@ -201,6 +237,6 @@ app.get("/api/employees/:id/monthly", async (req, res) => {
 
 const PORT = process.env.PORT || 3000;
 app.listen(PORT, async () => {
-  await seedUsers();
+  await initDB();
   console.log(`Server running on http://localhost:${PORT}`);
 });
