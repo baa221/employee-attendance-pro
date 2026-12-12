@@ -15,7 +15,6 @@ const pool = new Pool({
     ssl: { rejectUnauthorized: false }
 });
 
-// ቴብሎችን እና መነሻ ተጠቃሚዎችን በራሱ ይፈጥራል
 async function initDB() {
   try {
     await pool.query(`
@@ -73,7 +72,6 @@ async function initDB() {
   }
 }
 
-// Login Endpoint
 app.post('/api/login', async (req, res) => {
   const { emp_code, password } = req.body;
   try {
@@ -99,7 +97,6 @@ app.post('/api/login', async (req, res) => {
   }
 });
 
-// Get all employees (Admin)
 app.get('/api/employees', async (req, res) => {
   try {
     const result = await pool.query('SELECT id, emp_code, full_name, department, position, email, role FROM employees ORDER BY id ASC');
@@ -109,7 +106,6 @@ app.get('/api/employees', async (req, res) => {
   }
 });
 
-// Add a new employee (Admin)
 app.post('/api/employees', async (req, res) => {
   const { emp_code, full_name, department, position, email, password, role } = req.body;
   try {
@@ -124,7 +120,6 @@ app.post('/api/employees', async (req, res) => {
   }
 });
 
-// Delete an employee (Admin)
 app.delete('/api/employees/:id', async (req, res) => {
   try {
     await pool.query('DELETE FROM employees WHERE id = $1', [req.params.id]);
@@ -134,7 +129,6 @@ app.delete('/api/employees/:id', async (req, res) => {
   }
 });
 
-// Record or update attendance
 app.post('/api/attendance', async (req, res) => {
   const { employee_id, attendance_date, check_in, check_out, status, remarks } = req.body;
   try {
@@ -152,7 +146,6 @@ app.post('/api/attendance', async (req, res) => {
   }
 });
 
-// Get attendance records
 app.get('/api/attendance', async (req, res) => {
   const { date, employee_id } = req.query;
   try {
@@ -179,7 +172,6 @@ app.get('/api/attendance', async (req, res) => {
   }
 });
 
-// Create Request / Message (Employee -> Admin)
 app.post("/api/requests", async (req, res) => {
   const { employee_id, subject, message } = req.body;
   try {
@@ -191,7 +183,6 @@ app.post("/api/requests", async (req, res) => {
   } catch (err) { res.status(400).json({ error: err.message }); }
 });
 
-// Get Requests / Messages (Admin sees all, Employee sees own)
 app.get("/api/requests", async (req, res) => {
   const { employee_id } = req.query;
   try {
@@ -204,7 +195,6 @@ app.get("/api/requests", async (req, res) => {
   } catch (err) { res.status(500).json({ error: err.message }); }
 });
 
-// Admin Reply to Request (Admin -> Employee)
 app.put("/api/requests/:id", async (req, res) => {
   const { admin_reply, status } = req.body;
   try {
@@ -216,7 +206,6 @@ app.put("/api/requests/:id", async (req, res) => {
   } catch (err) { res.status(400).json({ error: err.message }); }
 });
 
-// Get Monthly Breakdown for a Specific Employee
 app.get("/api/employees/:id/monthly", async (req, res) => {
   try {
     const result = await pool.query(`
@@ -240,4 +229,5 @@ app.listen(PORT, async () => {
   await initDB();
   console.log(`Server running on http://localhost:${PORT}`);
 });
+
 
