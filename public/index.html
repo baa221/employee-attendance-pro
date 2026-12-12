@@ -68,53 +68,19 @@ table{width:100%;border-collapse:collapse;margin-top:1rem;font-size:.9rem}th,td{
 </div>
 
 <script>
-let u = null;
-let td = new Date().toISOString().split('T')[0];
-let onReqPage = false;
-
-setInterval(() => {
-  let e = document.getElementById('liveClock');
-  if (e) e.textContent = new Date().toLocaleTimeString();
-}, 1000);
-
-function openRequestsPage() {
-  onReqPage = true;
-  notifBanner.classList.add('hidden');
-  if (u.role === 'admin') {
-    repBtn.classList.remove('hidden');
-    adminDashboard.classList.add('hidden');
-    adminReportPage.classList.add('hidden');
-    adminRequestsPage.classList.remove('hidden');
-    loadAdminReqs();
-  } else {
-    employeeDashboard.classList.add('hidden');
-    employeeRequestsPage.classList.remove('hidden');
-    loadMyReqs();
-  }
-  navBtn.textContent = 'Dashboard';
-}
-
-function backToMain() {
-  onReqPage = false;
-  if (u.role === 'admin') {
-    adminRequestsPage.classList.add('hidden');
-    adminReportPage.classList.add('hidden');
-    adminDashboard.classList.remove('hidden');
-    loadAdminAtt();
-  } else {
-    employeeRequestsPage.classList.add('hidden');
-    employeeDashboard.classList.remove('hidden');
-    loadMyAtt();
-  }
-  navBtn.textContent = 'Requests';
-}
+let u=null,td=new Date().toISOString().split('T')[0],onReqPage=false;
+setInterval(()=>{let e=document.getElementById('liveClock');if(e)e.textContent=new Date().toLocaleTimeString()},1000);
+function openRequestsPage(){onReqPage=true;notifBanner.classList.add('hidden');if(u.role==='admin'){repBtn.classList.remove('hidden');adminDashboard.classList.add('hidden');adminReportPage.classList.add('hidden');adminRequestsPage.classList.remove('hidden');loadAdminReqs()}else{employeeDashboard.classList.add('hidden');employeeRequestsPage.classList.remove('hidden');loadMyReqs()}navBtn.textContent='Dashboard'}
+function backToMain(){onReqPage=false;if(u.role==='admin'){adminRequestsPage.classList.add('hidden');adminReportPage.classList.add('hidden');adminDashboard.classList.remove('hidden');loadAdminAtt()}else{employeeRequestsPage.classList.add('hidden');employeeDashboard.classList.remove('hidden');loadMyAtt()}navBtn.textContent='Requests'}
 
 async function openReportPage() {
   onReqPage = true;
-  notifBanner.classList.add('hidden');
-  adminDashboard.classList.add('hidden');
-  adminRequestsPage.classList.add('hidden');
-  adminReportPage.classList.remove('hidden');
-  navBtn.textContent = 'Dashboard';
-
+  notifBanner.classList.add("hidden");
+  adminDashboard.classList.add("hidden");
+  adminRequestsPage.classList.add("hidden");
+  adminReportPage.classList.remove("hidden");
+  navBtn.textContent = "Dashboard";
+  const l = await (await fetch("/api/employees")).json();
+  repEmpList.innerHTML = "";
+  l.filter(x => x.role === "employee").forEach(emp => {
 
