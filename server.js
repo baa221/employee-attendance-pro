@@ -15,7 +15,7 @@ const pool = new Pool({
     ssl: { rejectUnauthorized: false }
 });
 
-// ቴብሎችን እና መነሻ ተጠቃሚዎችን በራሱ እንዲፈጥር (ለአስተማሪው እና ለRender እንዲሰራ)
+// ቴብሎችን እና መነሻ ተጠቃሚዎችን በራሱ ይፈጥራል
 async function initDB() {
   try {
     await pool.query(`
@@ -109,7 +109,7 @@ app.get('/api/employees', async (req, res) => {
   }
 });
 
-// Add a new employee with hashed password (Admin)
+// Add a new employee (Admin)
 app.post('/api/employees', async (req, res) => {
   const { emp_code, full_name, department, position, email, password, role } = req.body;
   try {
@@ -240,3 +240,4 @@ app.listen(PORT, async () => {
   await initDB();
   console.log(`Server running on http://localhost:${PORT}`);
 });
+
